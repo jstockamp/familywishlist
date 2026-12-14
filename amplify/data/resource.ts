@@ -21,6 +21,7 @@ const schema = a.schema({
       allow.owner(),
       allow.guest().to(['read']),
       allow.authenticated().to(['read']),
+      allow.group('ADMINS').to(['read']),
     ]),
 
   // Named wishlist
@@ -37,6 +38,7 @@ const schema = a.schema({
       allow.owner(),
       allow.guest().to(['read']),
       allow.authenticated().to(['read']),
+      allow.group('ADMINS').to(['read']),
     ]),
 
   // Junction table: item on a wishlist
@@ -53,6 +55,7 @@ const schema = a.schema({
       allow.owner(),
       allow.guest().to(['read']),
       allow.authenticated().to(['read']),
+      allow.group('ADMINS').to(['read']),
     ]),
 
   // Scrape metadata from a URL (authenticated users only)

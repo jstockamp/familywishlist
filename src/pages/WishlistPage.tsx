@@ -6,6 +6,7 @@ import { getCurrentUser } from 'aws-amplify/auth';
 import type { Schema } from '../../amplify/data/resource';
 import { ItemCard } from '../components/ItemCard';
 import { AddItemModal } from '../components/AddItemModal';
+import { useIsAdmin } from '../hooks/useIsAdmin';
 
 const authClient = generateClient<Schema>({ authMode: 'userPool' });
 const guestClient = generateClient<Schema>({ authMode: 'iam' });
@@ -133,6 +134,7 @@ export function WishlistPage() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
+  const isAdmin = useIsAdmin();
   const [showAddItem, setShowAddItem] = useState(false);
   const [copied, setCopied] = useState(false);
   const [pendingItemIds, setPendingItemIds] = useState<Set<string>>(new Set());
@@ -443,7 +445,7 @@ export function WishlistPage() {
                   </button>
                 </div>
               )}
-              {isOwner && (
+              {isOwner && !isAdmin && (
                 <button
                   onClick={() => setRevealPurchased((v) => !v)}
                   title={revealPurchased ? 'Hide who claimed what' : 'Show who claimed what'}
@@ -477,7 +479,7 @@ export function WishlistPage() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-8">
-        {items.length > 0 && (!isOwner || revealPurchased) && (
+        {items.length > 0 && (!isOwner || revealPurchased || isAdmin) && (
           <div className="mb-6 bg-white rounded-2xl border border-gray-100 p-4 shadow-sm">
             <div className="flex justify-between text-sm text-gray-600 mb-2">
               <span>{purchasedCount} of {items.length} items claimed</span>
@@ -512,7 +514,7 @@ export function WishlistPage() {
                 <SectionHeader label={section.label} count={section.items.length} />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {section.items.map((li) => (
-                    <ItemCard key={li.junctionId} item={li.item} junctionId={li.junctionId} isOwner={isOwner} revealPurchased={revealPurchased} viewMode="grid" onChanged={loadWishlist}
+                    <ItemCard key={li.junctionId} item={li.item} junctionId={li.junctionId} isOwner={isOwner} isAdmin={isAdmin} revealPurchased={revealPurchased} viewMode="grid" onChanged={loadWishlist}
                       isFetchingDetails={pendingItemIds.has(li.item.id)}
                       fetchFailed={failedItemIds.has(li.item.id)} />
                   ))}
@@ -539,7 +541,7 @@ export function WishlistPage() {
                   </div>
                   <div className="divide-y divide-gray-50">
                     {section.items.map((li) => (
-                      <ItemCard key={li.junctionId} item={li.item} junctionId={li.junctionId} isOwner={isOwner} revealPurchased={revealPurchased} viewMode="list" onChanged={loadWishlist}
+                      <ItemCard key={li.junctionId} item={li.item} junctionId={li.junctionId} isOwner={isOwner} isAdmin={isAdmin} revealPurchased={revealPurchased} viewMode="list" onChanged={loadWishlist}
                         isFetchingDetails={pendingItemIds.has(li.item.id)}
                         fetchFailed={failedItemIds.has(li.item.id)} />
                     ))}

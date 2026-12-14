@@ -12,6 +12,8 @@ interface Props {
   item: Item;
   junctionId: string;
   isOwner: boolean;
+  /** App admins always see purchase status and the purchaser's name. */
+  isAdmin?: boolean;
   revealPurchased?: boolean;
   viewMode?: 'grid' | 'list';
   onChanged: () => void;
@@ -25,10 +27,12 @@ const priorityLabel: Record<string, string> = {
   LOW: '⭐',
 };
 
-export function ItemCard({ item, junctionId, isOwner, revealPurchased = false, viewMode = 'grid', onChanged, isFetchingDetails = false, fetchFailed = false }: Props) {
+export function ItemCard({ item, junctionId, isOwner, isAdmin = false, revealPurchased = false, viewMode = 'grid', onChanged, isFetchingDetails = false, fetchFailed = false }: Props) {
   // Owners see purchase status only when they've explicitly toggled it on.
   // Guests always see it so they know what's still available.
-  const showPurchasedStatus = !isOwner || revealPurchased;
+  // Admins always see it, including who claimed each item.
+  const showPurchasedStatus = !isOwner || revealPurchased || isAdmin;
+  const showPurchaserName = isOwner || isAdmin;
   const [claiming, setClaiming] = useState(false);
   const [purchaserName, setPurchaserName] = useState('');
   const [showNamePrompt, setShowNamePrompt] = useState(false);
@@ -77,7 +81,7 @@ export function ItemCard({ item, junctionId, isOwner, revealPurchased = false, v
     <div className="flex items-center gap-1.5 text-green-600 text-sm font-medium">
       <span>✓</span>
       <span>
-        {isOwner
+        {showPurchaserName
           ? (item.purchasedByName ? `Claimed by ${item.purchasedByName}` : 'Someone has this covered!')
           : 'Already claimed'}
       </span>

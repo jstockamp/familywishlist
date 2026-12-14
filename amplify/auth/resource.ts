@@ -35,6 +35,9 @@ export const auth = defineAuth({
       ],
     },
   },
+  // Members of ADMINS can always see who claimed which items, on every list.
+  // Membership is assigned manually (Cognito console or admin-add-user-to-group).
+  groups: ['ADMINS'],
   userAttributes: {
     profilePicture: {
       mutable: true,
